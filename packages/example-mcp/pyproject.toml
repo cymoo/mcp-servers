@@ -1,0 +1,20 @@
+[project]
+name = "example-mcp"
+version = "0.1.0"
+description = "Example MCP server: time-zone helpers. Copy this package to start a new server."
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=2.3,<3",
+    "mcp-servers-common",
+    "tzdata>=2024.1",  # zoneinfo data for slim containers and Windows
+]
+
+[project.scripts]
+example-mcp = "example_mcp.server:main"
+
+[tool.uv.sources]
+mcp-servers-common = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"

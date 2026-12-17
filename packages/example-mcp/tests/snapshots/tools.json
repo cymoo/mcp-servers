@@ -1,0 +1,82 @@
+[
+  {
+    "name": "example_now",
+    "description": "Return the current date and time in a time zone, as ISO 8601 with offset.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "tz": {
+          "default": "UTC",
+          "description": "IANA time zone name, e.g. 'Asia/Shanghai' or 'UTC'",
+          "title": "Tz",
+          "type": "string"
+        }
+      },
+      "title": "example_nowArguments"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "example_nowOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "example_convert_time",
+    "description": "Convert a wall-clock time between time zones; returns ISO 8601 with offset.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "description": "Wall-clock time without offset, e.g. '2026-12-08T09:30'",
+          "title": "Time",
+          "type": "string"
+        },
+        "from_tz": {
+          "description": "IANA time zone name, e.g. 'Asia/Shanghai' or 'UTC'",
+          "title": "From Tz",
+          "type": "string"
+        },
+        "to_tz": {
+          "description": "IANA time zone name, e.g. 'Asia/Shanghai' or 'UTC'",
+          "title": "To Tz",
+          "type": "string"
+        }
+      },
+      "required": [
+        "time",
+        "from_tz",
+        "to_tz"
+      ],
+      "title": "example_convert_timeArguments"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "example_convert_timeOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  }
+]

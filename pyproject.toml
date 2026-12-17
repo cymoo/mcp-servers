@@ -1,0 +1,40 @@
+[project]
+name = "mcp-servers"
+version = "0.0.0"
+description = "Workspace root: a set of independently deployable MCP servers."
+requires-python = ">=3.10"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.11",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["packages"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mcp_servers_common", "example_mcp"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["mcp_servers_common", "example_mcp"]

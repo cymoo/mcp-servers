@@ -3,6 +3,7 @@ name = "mcp-servers-common"
 version = "0.1.0"
 description = "Shared bootstrap for the servers in this repo: transport switch and header auth."
 requires-python = ">=3.10"
+license = "MIT"
 dependencies = [
     "mcp>=2.3,<3",
     "uvicorn>=0.31",

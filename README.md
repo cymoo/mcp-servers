@@ -107,3 +107,7 @@ Today each HTTP server checks a static `Authorization: Bearer <token>` against
 to the MCP server; it is never forwarded upstream. When a server needs per-user identity,
 move it to the MCP authorization spec: the SDK's `MCPServer(token_verifier=..., auth=AuthSettings(...))`
 validates OAuth tokens issued by an external identity provider.
+
+## License
+
+[MIT](LICENSE)

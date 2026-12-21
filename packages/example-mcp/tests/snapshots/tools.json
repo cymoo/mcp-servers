@@ -76,25 +76,25 @@
         "RunForm": {
           "properties": {
             "version": {
-              "description": "A release or build number, e.g. 2.4.0-rc1",
+              "description": "版本号或构建号，例如 2.4.0-rc1",
               "maxLength": 40,
               "minLength": 1,
-              "title": "Version under test",
+              "title": "待测版本",
               "type": "string"
             },
             "repo_url": {
-              "description": "e.g. https://github.com/acme/app-tests",
+              "description": "例如 https://github.com/acme/app-tests",
               "format": "uri",
               "maxLength": 2083,
               "minLength": 1,
-              "title": "Test case repository",
+              "title": "用例仓库地址",
               "type": "string"
             },
             "device_type": {
               "oneOf": [
                 {
                   "const": "android_phone",
-                  "title": "Android phone"
+                  "title": "Android 手机"
                 },
                 {
                   "const": "ios_phone",
@@ -102,14 +102,14 @@
                 },
                 {
                   "const": "tablet",
-                  "title": "Tablet"
+                  "title": "平板"
                 },
                 {
                   "const": "emulator",
-                  "title": "Emulator"
+                  "title": "模拟器"
                 }
               ],
-              "title": "Device type",
+              "title": "设备类型",
               "type": "string"
             },
             "suites": {
@@ -117,43 +117,43 @@
                 "smoke",
                 "checkout"
               ],
-              "description": "Pick one to three",
+              "description": "选择 1 到 3 个",
               "items": {
                 "anyOf": [
                   {
                     "const": "smoke",
-                    "title": "Smoke"
+                    "title": "冒烟测试"
                   },
                   {
                     "const": "login",
-                    "title": "Login and accounts"
+                    "title": "登录与账号"
                   },
                   {
                     "const": "checkout",
-                    "title": "Checkout and payment"
+                    "title": "下单与支付"
                   },
                   {
                     "const": "performance",
-                    "title": "Performance"
+                    "title": "性能"
                   }
                 ]
               },
               "maxItems": 3,
               "minItems": 1,
-              "title": "Suites",
+              "title": "测试套件",
               "type": "array"
             },
             "retries": {
               "default": 1,
               "maximum": 5,
               "minimum": 0,
-              "title": "Retries per failed case",
+              "title": "失败用例重试次数",
               "type": "integer"
             },
             "record_video": {
               "default": false,
-              "description": "Keeps a recording of each failed case",
-              "title": "Record video",
+              "description": "保留每个失败用例的录屏",
+              "title": "录制视频",
               "type": "boolean"
             },
             "notify_email": {
@@ -167,7 +167,7 @@
               ],
               "default": null,
               "format": "email",
-              "title": "Send the report to"
+              "title": "报告接收邮箱"
             }
           },
           "required": [
@@ -270,22 +270,22 @@
               "oneOf": [
                 {
                   "const": "product",
-                  "title": "Product bug"
+                  "title": "产品缺陷"
                 },
                 {
                   "const": "test",
-                  "title": "Broken or flaky test"
+                  "title": "用例失效或不稳定"
                 },
                 {
                   "const": "environment",
-                  "title": "Device or environment"
+                  "title": "设备或环境问题"
                 },
                 {
                   "const": "unknown",
-                  "title": "Not clear yet"
+                  "title": "尚不明确"
                 }
               ],
-              "title": "Main cause",
+              "title": "主要原因",
               "type": "string"
             },
             "bug_cases": {
@@ -304,19 +304,19 @@
                 "P2",
                 "P3"
               ],
-              "title": "Severity",
+              "title": "严重级别",
               "type": "string"
             },
             "min_pass_rate": {
               "default": 97.5,
               "maximum": 100,
               "minimum": 0,
-              "title": "Pass rate needed to release (%)",
+              "title": "放行所需通过率（%）",
               "type": "number"
             },
             "fix_by": {
               "format": "date",
-              "title": "Fix by",
+              "title": "修复截止日期",
               "type": "string"
             },
             "retest_at": {
@@ -330,8 +330,8 @@
                 }
               ],
               "default": null,
-              "description": "Leave empty to schedule it later",
-              "title": "Retest at"
+              "description": "留空表示以后再安排",
+              "title": "复测时间"
             },
             "notes": {
               "anyOf": [
@@ -344,7 +344,7 @@
                 }
               ],
               "default": null,
-              "title": "Notes"
+              "title": "备注"
             }
           },
           "required": [

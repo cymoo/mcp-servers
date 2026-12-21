@@ -36,26 +36,26 @@ def _titled(titles: dict[str, str]) -> list[dict[str, str]]:
 
 DeviceType = Literal["android_phone", "ios_phone", "tablet", "emulator"]
 DEVICE_TITLES = {
-    "android_phone": "Android phone",
+    "android_phone": "Android 手机",
     "ios_phone": "iPhone",
-    "tablet": "Tablet",
-    "emulator": "Emulator",
+    "tablet": "平板",
+    "emulator": "模拟器",
 }
 
 Suite = Literal["smoke", "login", "checkout", "performance"]
 SUITE_TITLES = {
-    "smoke": "Smoke",
-    "login": "Login and accounts",
-    "checkout": "Checkout and payment",
-    "performance": "Performance",
+    "smoke": "冒烟测试",
+    "login": "登录与账号",
+    "checkout": "下单与支付",
+    "performance": "性能",
 }
 
 Cause = Literal["product", "test", "environment", "unknown"]
 CAUSE_TITLES = {
-    "product": "Product bug",
-    "test": "Broken or flaky test",
-    "environment": "Device or environment",
-    "unknown": "Not clear yet",
+    "product": "产品缺陷",
+    "test": "用例失效或不稳定",
+    "environment": "设备或环境问题",
+    "unknown": "尚不明确",
 }
 
 # What each suite "finds": its number of cases, and why the failing ones failed.
@@ -75,54 +75,49 @@ RESULTS: dict[Suite, tuple[int, dict[str, str]]] = {
 
 class RunForm(BaseModel):
     version: str = Field(
-        title="Version under test",
-        description="A release or build number, e.g. 2.4.0-rc1",
+        title="待测版本",
+        description="版本号或构建号，例如 2.4.0-rc1",
         min_length=1,
         max_length=40,
     )
     repo_url: HttpUrl = Field(
-        title="Test case repository", description="e.g. https://github.com/acme/app-tests"
+        title="用例仓库地址", description="例如 https://github.com/acme/app-tests"
     )
     device_type: Annotated[
         DeviceType, WithJsonSchema({"type": "string", "oneOf": _titled(DEVICE_TITLES)})
-    ] = Field(title="Device type")
+    ] = Field(title="设备类型")
     suites: list[Annotated[Suite, WithJsonSchema({"anyOf": _titled(SUITE_TITLES)})]] = Field(
-        title="Suites",
-        description="Pick one to three",
+        title="测试套件",
+        description="选择 1 到 3 个",
         min_length=1,
         max_length=3,
         json_schema_extra={"default": ["smoke", "checkout"]},
     )
-    retries: int = Field(
-        title="Retries per failed case", ge=0, le=5, json_schema_extra={"default": 1}
-    )
+    retries: int = Field(title="失败用例重试次数", ge=0, le=5, json_schema_extra={"default": 1})
     record_video: bool = Field(
-        default=False, title="Record video", description="Keeps a recording of each failed case"
+        default=False, title="录制视频", description="保留每个失败用例的录屏"
     )
     notify_email: str | None = Field(
-        default=None, title="Send the report to", json_schema_extra={"format": "email"}
+        default=None, title="报告接收邮箱", json_schema_extra={"format": "email"}
     )
 
 
 class AnalysisForm(BaseModel):
     cause: Annotated[Cause, WithJsonSchema({"type": "string", "oneOf": _titled(CAUSE_TITLES)})] = (
-        Field(title="Main cause")
+        Field(title="主要原因")
     )
     bug_cases: list[str] = []  # `ask_analysis` narrows it to the run's failed cases
     severity: Literal["P0", "P1", "P2", "P3"] = Field(
-        title="Severity", json_schema_extra={"default": "P1"}
+        title="严重级别", json_schema_extra={"default": "P1"}
     )
     min_pass_rate: float = Field(
-        title="Pass rate needed to release (%)",
-        ge=0,
-        le=100,
-        json_schema_extra={"default": 97.5},
+        title="放行所需通过率（%）", ge=0, le=100, json_schema_extra={"default": 97.5}
     )
-    fix_by: date = Field(title="Fix by")
+    fix_by: date = Field(title="修复截止日期")
     retest_at: AwareDatetime | None = Field(
-        default=None, title="Retest at", description="Leave empty to schedule it later"
+        default=None, title="复测时间", description="留空表示以后再安排"
     )
-    notes: str | None = Field(default=None, title="Notes", max_length=200)
+    notes: str | None = Field(default=None, title="备注", max_length=200)
 
 
 class FailedCase(BaseModel):
@@ -179,7 +174,7 @@ def ask_run(
     version: str | None, repo_url: str | None, device_type: DeviceType | None
 ) -> Elicit[RunForm]:
     form = _prefilled(RunForm, version=version, repo_url=repo_url, device_type=device_type)
-    return Elicit("Check the settings of this test run.", form)
+    return Elicit("请确认这次测试的配置。", form)
 
 
 def ask_analysis(version: str, pass_rate: float, failed_cases: list[str]) -> Elicit[AnalysisForm]:
@@ -187,14 +182,13 @@ def ask_analysis(version: str, pass_rate: float, failed_cases: list[str]) -> Eli
     class Form(AnalysisForm):
         bug_cases: list[Literal[tuple(failed_cases)]] = Field(  # type: ignore[valid-type]
             default_factory=list,
-            title="File bugs for",
-            description="Leave empty to file none",
+            title="要提 bug 的用例",
+            description="不选则不提",
             json_schema_extra={"default": list(failed_cases)},
         )
 
     return Elicit(
-        f"{version} passed {pass_rate:g}% of its cases, {len(failed_cases)} failed. "
-        "How should they be handled?",
+        f"{version} 的通过率为 {pass_rate:g}%，有 {len(failed_cases)} 个用例失败。怎么处理？",
         Form,
     )
 

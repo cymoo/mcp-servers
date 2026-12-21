@@ -86,7 +86,7 @@ Most other clients (Cursor, VS Code, …) take JSON along these lines:
 ## Try the form cards
 
 Two tools of `example-mcp` ask the user through a form in the middle of a call (MCP
-*elicitation*). Nothing real runs; the results are simulated.
+*elicitation*). The forms are in Chinese. Nothing real runs; the results are simulated.
 
 | Tool | Its form asks for |
 | --- | --- |

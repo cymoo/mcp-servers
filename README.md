@@ -52,7 +52,7 @@ docker run -p 8000:8000 -e MCP_AUTH_TOKENS=... example-mcp
 ```
 
 Put TLS in front (a reverse proxy or the platform's load balancer); the server speaks plain HTTP.
-The HTTP endpoint is stateless, so replicas need no sticky sessions.
+The HTTP endpoint is stateless, so replicas need no sticky sessions; with `--stateful` they do.
 
 ## Connect a client
 
@@ -83,10 +83,34 @@ Most other clients (Cursor, VS Code, …) take JSON along these lines:
 }
 ```
 
+## Try the form cards
+
+Two tools of `example-mcp` ask the user through a form in the middle of a call (MCP
+*elicitation*). Nothing real runs; the results are simulated.
+
+| Tool | Its form asks for |
+| --- | --- |
+| `example_start_test_run` | version (text), case repository (URL), device type (one of a list), suites (one to three of a list), retries (integer), record video (boolean), report address (email) |
+| `example_analyze_test_run` | main cause (one of a list), cases to file as bugs (several of a list, taken from the run), severity (one of a list), required pass rate (number), fix-by date (date), retest time (date-time), notes (text) |
+
+Connect the server to a client that supports elicitation, such as `lovia web` 1.1 or later
+(Settings → MCP, with the JSON above), and say:
+
+1. "Test version 2.4.0-rc1 on an Android phone." The form opens with both filled in.
+2. "Analyze the results."
+
+Over HTTP, start the server with `--stateful` (or `MCP_STATEFUL=1`):
+
+```bash
+uv run example-mcp --transport http --stateful --no-auth
+```
+
+The default endpoint is stateless and can ask only clients that speak the 2026-07-28 protocol.
+
 ## Add a server
 
 1. Copy `packages/example-mcp` to `packages/<name>-mcp`; rename the package, module, script
-   and the `example_` tool prefix.
+   and the `example_` tool prefix. Drop `elicitation.py` and its test if no tool needs a form.
 2. Add the module to `[tool.mypy] packages` and `[tool.ruff.lint.isort] known-first-party`
    in the root `pyproject.toml`, and the server to the `docker` matrix in `.github/workflows/ci.yml`.
 3. Delete `tests/snapshots/tools.json` and run `uv run pytest` to record the new schemas.

@@ -1,5 +1,442 @@
 [
   {
+    "name": "example_start_test_run",
+    "description": "Start a (simulated) test run and return its results. The user sets the run up in a form that this tool shows. Call it right away: pass what the user has already told you to prefill the form, and leave out the rest.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Version to test, e.g. '2.4.0-rc1'",
+          "title": "Version"
+        },
+        "repo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Test case repository, e.g. 'https://github.com/acme/app-tests'",
+          "title": "Repo Url"
+        },
+        "device_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "android_phone",
+                "ios_phone",
+                "tablet",
+                "emulator"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Device to test on, e.g. 'android_phone'",
+          "title": "Device Type"
+        }
+      },
+      "title": "example_start_test_runArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "FailedCase": {
+          "properties": {
+            "case": {
+              "title": "Case",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "case",
+            "reason"
+          ],
+          "title": "FailedCase",
+          "type": "object"
+        },
+        "RunForm": {
+          "properties": {
+            "version": {
+              "description": "A release or build number, e.g. 2.4.0-rc1",
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Version under test",
+              "type": "string"
+            },
+            "repo_url": {
+              "description": "e.g. https://github.com/acme/app-tests",
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1,
+              "title": "Test case repository",
+              "type": "string"
+            },
+            "device_type": {
+              "oneOf": [
+                {
+                  "const": "android_phone",
+                  "title": "Android phone"
+                },
+                {
+                  "const": "ios_phone",
+                  "title": "iPhone"
+                },
+                {
+                  "const": "tablet",
+                  "title": "Tablet"
+                },
+                {
+                  "const": "emulator",
+                  "title": "Emulator"
+                }
+              ],
+              "title": "Device type",
+              "type": "string"
+            },
+            "suites": {
+              "default": [
+                "smoke",
+                "checkout"
+              ],
+              "description": "Pick one to three",
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "smoke",
+                    "title": "Smoke"
+                  },
+                  {
+                    "const": "login",
+                    "title": "Login and accounts"
+                  },
+                  {
+                    "const": "checkout",
+                    "title": "Checkout and payment"
+                  },
+                  {
+                    "const": "performance",
+                    "title": "Performance"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "title": "Suites",
+              "type": "array"
+            },
+            "retries": {
+              "default": 1,
+              "maximum": 5,
+              "minimum": 0,
+              "title": "Retries per failed case",
+              "type": "integer"
+            },
+            "record_video": {
+              "default": false,
+              "description": "Keeps a recording of each failed case",
+              "title": "Record video",
+              "type": "boolean"
+            },
+            "notify_email": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "format": "email",
+              "title": "Send the report to"
+            }
+          },
+          "required": [
+            "version",
+            "repo_url",
+            "device_type",
+            "suites",
+            "retries"
+          ],
+          "title": "RunForm",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "simulated": {
+          "const": true,
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        },
+        "settings": {
+          "$ref": "#/$defs/RunForm"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "integer"
+        },
+        "pass_rate": {
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "failed": {
+          "items": {
+            "$ref": "#/$defs/FailedCase"
+          },
+          "title": "Failed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "settings",
+        "total",
+        "passed",
+        "pass_rate",
+        "failed"
+      ],
+      "title": "RunReport",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "example_analyze_test_run",
+    "description": "Triage the failures of a test run: file (simulated) bugs and decide on the release. The user decides in a form that this tool shows. Before calling it, tell the user what you make of the failures; then pass the figures from `example_start_test_run`.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "Version that was tested, e.g. '2.4.0-rc1'",
+          "title": "Version",
+          "type": "string"
+        },
+        "pass_rate": {
+          "description": "Pass rate of the run in percent, e.g. 94.4",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "failed_cases": {
+          "description": "Failed cases, e.g. ['checkout::pay_timeout']",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Failed Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "pass_rate",
+        "failed_cases"
+      ],
+      "title": "example_analyze_test_runArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "AnalysisForm": {
+          "properties": {
+            "cause": {
+              "oneOf": [
+                {
+                  "const": "product",
+                  "title": "Product bug"
+                },
+                {
+                  "const": "test",
+                  "title": "Broken or flaky test"
+                },
+                {
+                  "const": "environment",
+                  "title": "Device or environment"
+                },
+                {
+                  "const": "unknown",
+                  "title": "Not clear yet"
+                }
+              ],
+              "title": "Main cause",
+              "type": "string"
+            },
+            "bug_cases": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Bug Cases",
+              "type": "array"
+            },
+            "severity": {
+              "default": "P1",
+              "enum": [
+                "P0",
+                "P1",
+                "P2",
+                "P3"
+              ],
+              "title": "Severity",
+              "type": "string"
+            },
+            "min_pass_rate": {
+              "default": 97.5,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Pass rate needed to release (%)",
+              "type": "number"
+            },
+            "fix_by": {
+              "format": "date",
+              "title": "Fix by",
+              "type": "string"
+            },
+            "retest_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Leave empty to schedule it later",
+              "title": "Retest at"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            }
+          },
+          "required": [
+            "cause",
+            "severity",
+            "min_pass_rate",
+            "fix_by"
+          ],
+          "title": "AnalysisForm",
+          "type": "object"
+        },
+        "Bug": {
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "case": {
+              "title": "Case",
+              "type": "string"
+            },
+            "severity": {
+              "title": "Severity",
+              "type": "string"
+            },
+            "fix_by": {
+              "format": "date",
+              "title": "Fix By",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "case",
+            "severity",
+            "fix_by"
+          ],
+          "title": "Bug",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "simulated": {
+          "const": true,
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "pass_rate": {
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "release": {
+          "enum": [
+            "go",
+            "hold"
+          ],
+          "title": "Release",
+          "type": "string"
+        },
+        "decisions": {
+          "$ref": "#/$defs/AnalysisForm"
+        },
+        "bugs": {
+          "items": {
+            "$ref": "#/$defs/Bug"
+          },
+          "title": "Bugs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "pass_rate",
+        "release",
+        "decisions",
+        "bugs"
+      ],
+      "title": "AnalysisReport",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "example_now",
     "description": "Return the current date and time in a time zone, as ISO 8601 with offset.",
     "inputSchema": {

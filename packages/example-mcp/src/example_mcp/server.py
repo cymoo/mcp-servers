@@ -4,6 +4,8 @@
 - every parameter has a description and an example value;
 - annotations tell the client which tools only read;
 - anticipated failures raise `ToolError` with a message the model can act on.
+
+Tools that ask the user through a form are in `elicitation.py`.
 """
 
 from __future__ import annotations
@@ -19,6 +21,8 @@ from pydantic import Field
 
 from mcp_servers_common import run
 
+from .elicitation import add_elicitation_tools
+
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 
 TimeZone = Annotated[str, Field(description="IANA time zone name, e.g. 'Asia/Shanghai' or 'UTC'")]
@@ -28,8 +32,13 @@ def build_server() -> MCPServer[Any]:
     """Build a fresh server; tests call this too, so keep it free of global state."""
     server: MCPServer[Any] = MCPServer(
         "example",
-        instructions="Time-zone helpers. Use IANA zone names such as 'Europe/Berlin'.",
+        instructions=(
+            "Time-zone helpers: use IANA zone names such as 'Europe/Berlin'. "
+            "Test runs (simulated): the tools ask the user for their settings in a form, "
+            "so don't ask for them in chat first."
+        ),
     )
+    add_elicitation_tools(server)
 
     @server.tool(annotations=READ_ONLY)
     def example_now(tz: TimeZone = "UTC") -> str:

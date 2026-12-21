@@ -1,4 +1,4 @@
-"""The Streamable HTTP app every server shares: stateless MCP endpoint behind bearer-token auth."""
+"""The Streamable HTTP app every server shares: the MCP endpoint behind bearer-token auth."""
 
 from __future__ import annotations
 
@@ -64,12 +64,17 @@ async def _respond(
     await send({"type": "http.response.body", "body": body})
 
 
-def build_http_app(server: MCPServer[Any], *, host: str, tokens: Iterable[str] | None) -> ASGIApp:
-    """Wrap `server` as a stateless Streamable HTTP app at `/mcp`, guarded by `BearerAuth`.
+def build_http_app(
+    server: MCPServer[Any], *, host: str, tokens: Iterable[str] | None, stateful: bool = False
+) -> ASGIApp:
+    """Wrap `server` as a Streamable HTTP app at `/mcp`, guarded by `BearerAuth`.
 
-    Stateless: no per-client session lives in this process, so replicas can sit behind a
-    plain load balancer. When `host` is loopback the SDK also turns on Host/Origin checks
-    (DNS-rebinding protection).
+    Stateless by default: no per-client session lives in this process, so replicas can sit
+    behind a plain load balancer. `stateful` keeps a session per client, which a tool needs to
+    ask the user something mid-call (elicitation) before protocol 2026-07-28. When `host` is
+    loopback the SDK also turns on Host/Origin checks (DNS-rebinding protection).
     """
-    app = server.streamable_http_app(streamable_http_path=MCP_PATH, stateless_http=True, host=host)
+    app = server.streamable_http_app(
+        streamable_http_path=MCP_PATH, stateless_http=not stateful, host=host
+    )
     return BearerAuth(app, tokens)
